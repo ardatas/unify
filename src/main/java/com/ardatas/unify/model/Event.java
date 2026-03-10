@@ -1,22 +1,50 @@
 package com.ardatas.unify.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.ardatas.unify.EventTopic;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import lombok.*;
+
+import java.time.LocalDateTime;
 
 @Entity
+@Getter
+@Setter
+@NoArgsConstructor
 public class Event {
 
+
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @NotNull
-    @Size(max=100)
     private String title;
 
+    @Enumerated(EnumType.STRING)
+    private EventTopic topic;
 
+    private String location;
+    private String description;
+    private LocalDateTime eventDate;
+    private String createdBy;
+    private Integer maxParticipants;
+
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+    public Event(String title, EventTopic topic, String location, String description, LocalDateTime eventDate, String createdBy, Integer maxParticipants) {
+        this.title = title;
+        this.topic = topic;
+        this.location = location;
+        this.description = description;
+        this.eventDate = eventDate;
+        this.createdBy = createdBy;
+        this.maxParticipants = maxParticipants;
+    }
 }

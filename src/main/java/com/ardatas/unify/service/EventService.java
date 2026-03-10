@@ -42,7 +42,7 @@ public class EventService {
     public Page<EventRecord> getAllEvents(Pageable pageable, EventTopic eventTopic) {
         Page<Event> events = (eventTopic == null) ?
                 eventRepository.findAll(pageable) :
-                eventRepository.findByTopic(pageable, eventTopic);
+                eventRepository.findByTopic(eventTopic, pageable);
 
         return events.map(EventService::toRecord);
     }

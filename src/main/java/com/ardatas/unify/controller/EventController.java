@@ -25,8 +25,8 @@ public class EventController {
     }
 
     @GetMapping
-    public Page<EventRecord> getAllEvents(Pageable pageable, @RequestParam(required = false)EventTopic eventTopic) {
-        return eventService.getAllEvents(pageable, eventTopic);
+    public Page<EventRecord> getAllEvents(Pageable pageable, @RequestParam(required = false)EventTopic topic) {
+        return eventService.getAllEvents(pageable, topic);
     }
 
     @GetMapping("/{id}")

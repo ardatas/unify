@@ -9,6 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface EventRepository extends JpaRepository<Event, Long> {
 
-    Page<Event> findByTopic(Pageable pageable, EventTopic eventTopic);
+    Page<Event> findByTopic(EventTopic eventTopic, Pageable pageable);
 }
 

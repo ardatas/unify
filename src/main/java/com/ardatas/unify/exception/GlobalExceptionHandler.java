@@ -1,6 +1,7 @@
 package com.ardatas.unify.exception;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -40,6 +41,17 @@ public class GlobalExceptionHandler {
         );
     }
 
+
+    @ExceptionHandler(BadCredentialsException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ApiErrorResponse handleBadCredential(BadCredentialsException ex) {
+        return new ApiErrorResponse(
+                HttpStatus.UNAUTHORIZED.value(),
+                "Invalid username or password.",
+                LocalDateTime.now()
+        );
+    }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
     public ApiErrorResponse handleGenericErrors(Exception ex) {
@@ -49,6 +61,5 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now()
         );
     }
-
 
 }

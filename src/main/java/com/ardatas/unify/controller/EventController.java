@@ -1,27 +1,42 @@
 package com.ardatas.unify.controller;
 
+import com.ardatas.unify.EventTopic;
 import com.ardatas.unify.dto.CreateEventRecord;
 import com.ardatas.unify.dto.EventRecord;
 import com.ardatas.unify.service.EventService;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/v1/events")
+@RequiredArgsConstructor
 public class EventController {
 
     private final EventService eventService;
 
-    public EventController(EventService eventService) {
-        this.eventService = eventService;
-    }
-
     @PostMapping
-    public EventRecord createEvent(@Valid @RequestBody CreateEventRecord createEventRecord) {
-        return null;
+    @ResponseStatus(HttpStatus.CREATED)
+    public EventRecord createEvent(@Valid @RequestBody CreateEventRecord eventRecord) {
+        return eventService.createEvent(eventRecord);
     }
 
+    @GetMapping
+    public Page<EventRecord> getAllEvents(Pageable pageable, @RequestParam(required = false)EventTopic eventTopic) {
+        return eventService.getAllEvents(pageable, eventTopic);
+    }
+
+    @GetMapping("/{id}")
+    public EventRecord getEvent(@PathVariable Long id) {
+        return eventService.getEventById(id);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteEvent(@PathVariable Long id) {
+        eventService.deleteEventById(id);
+    }
 }

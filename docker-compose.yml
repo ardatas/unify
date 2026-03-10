@@ -1,0 +1,10 @@
+services:
+  db:
+    image: "postgres:latest"
+    container_name: unify-db
+    environment:
+      POSTGRES_DB: database
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5432:5432"

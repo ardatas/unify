@@ -27,7 +27,9 @@ public class Event {
     private String location;
     private String description;
     private LocalDateTime eventDate;
-    private String createdBy;
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User createdBy;
     private Integer maxParticipants;
 
     @Column(updatable = false)
@@ -38,7 +40,7 @@ public class Event {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Event(String title, EventTopic topic, String location, String description, LocalDateTime eventDate, String createdBy, Integer maxParticipants) {
+    public Event(String title, EventTopic topic, String location, String description, LocalDateTime eventDate, User createdBy, Integer maxParticipants) {
         this.title = title;
         this.topic = topic;
         this.location = location;

@@ -23,9 +23,6 @@ public record CreateEventRecord(
         @Future(message = "Event date must be in the future")
         LocalDateTime eventDate,
 
-        @NotBlank(message = "Creator name is required")
-        String createdBy,
-
         @Min(value = 2, message = "Must allow at least 2 participants")
         @Max(value = 200, message = "Cannot exceed 200 participants")
         Integer maxParticipants

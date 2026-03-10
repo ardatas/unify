@@ -14,7 +14,7 @@ public record EventRecord(
         String location,
         String description,
         LocalDateTime eventDate,
-        String createdBy,
+        UserRecord createdBy,
         Integer maxParticipants,
         LocalDateTime createdAt
 ) {}

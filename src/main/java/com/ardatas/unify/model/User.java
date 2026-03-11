@@ -1,10 +1,12 @@
 package com.ardatas.unify.model;
 
+import com.ardatas.unify.dto.EventRecord;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.awt.*;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,7 +16,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 
 public class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -37,7 +38,6 @@ public class User {
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
     }
-
 
     public User(String name, String email, String username, String password, String university, String course) {
         this.name = name;

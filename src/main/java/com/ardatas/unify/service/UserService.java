@@ -41,14 +41,6 @@ public class UserService implements UserDetailsService {
                 userRecord.course());
     }
 
-    public static UserRecord toRecord (User entity) {
-        return new UserRecord(entity.getName(),
-                entity.getEmail(),
-                entity.getUsername(),
-                entity.getUniversity(),
-                entity.getCourse());
-    }
-
     public boolean doesUsernameExist(String username) {
         return userRepository.existsByUsername(username);
     }
@@ -69,7 +61,7 @@ public class UserService implements UserDetailsService {
         User entityUser = toEntity(userRecord);
         entityUser.setPassword(passwordEncoder.encode(userRecord.password()));
         userRepository.save(entityUser);
-        return toRecord(entityUser);
+        return UserRecord.from(entityUser);
     }
 
 }

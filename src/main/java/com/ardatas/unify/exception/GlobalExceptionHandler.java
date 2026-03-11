@@ -62,4 +62,14 @@ public class GlobalExceptionHandler {
         );
     }
 
+    @ExceptionHandler(ParticipantException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ApiErrorResponse handleParticipantException(ParticipantException ex) {
+        return new ApiErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+    }
+
 }

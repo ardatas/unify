@@ -6,6 +6,7 @@ import com.ardatas.unify.dto.EventRecord;
 import com.ardatas.unify.model.User;
 import com.ardatas.unify.repository.UserRepository;
 import com.ardatas.unify.service.EventService;
+import com.ardatas.unify.service.ParticipantService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -23,6 +24,7 @@ public class EventController {
 
 
     private final EventService eventService;
+    private final ParticipantService participantService;
     private final UserRepository userRepository;
 
     @PostMapping
@@ -34,14 +36,21 @@ public class EventController {
         return eventService.createEvent(eventRecord, currentUser);
     }
 
-    @GetMapping
-    public Page<EventRecord> getAllEvents(Pageable pageable, @RequestParam(required = false)EventTopic topic) {
-        return eventService.getAllEvents(pageable, topic);
-    }
-
     @GetMapping("/{id}")
     public EventRecord getEvent(@PathVariable Long id) {
         return eventService.getEventById(id);
+    }
+
+    @GetMapping("/joined")
+    public Page<EventRecord> getJoinedEvents(Pageable pageable, @AuthenticationPrincipal UserDetails userDetails) {
+        User currentUser = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        return participantService.getJoinedEvents(pageable, currentUser);
+    }
+
+    @GetMapping
+    public Page<EventRecord> getAllEvents(Pageable pageable, @RequestParam(required = false)EventTopic topic) {
+        return eventService.getAllEvents(pageable, topic);
     }
 
     @DeleteMapping("/{id}")
@@ -49,4 +58,21 @@ public class EventController {
     public void deleteEvent(@PathVariable Long id) {
         eventService.deleteEventById(id);
     }
+
+    @PostMapping("/{id}/join")
+    @ResponseStatus(HttpStatus.CREATED)
+    public void join(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        User currentUser = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        participantService.join(currentUser, id);
+    }
+
+    @DeleteMapping("/{id}/leave")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void leave(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        User currentUser = userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        participantService.leave(currentUser, id);
+    }
+
 }

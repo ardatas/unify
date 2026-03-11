@@ -1,66 +1,34 @@
-### GET request to example server
-GET https://examples.http-client.intellij.net/get
-    ?generated-in=IntelliJ IDEA
-
-###
-
-### Create Event
-POST http://localhost:8080/api/v1/events
-Content-Type: application/json
-
-{
-  "title": "Linear Algebra Study Group",
-  "topic": "STUDY",
-  "location": "MW 1801, TUM Garching",
-  "description": "Preparing for the midterm exam",
-  "eventDate": "2026-04-01T14:00:00",
-  "createdBy": "Max Mustermann",
-  "maxParticipants": 10
-}
-
-### Create Event
-POST http://localhost:8080/api/v1/events
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXhtdXN0ZXIiLCJpYXQiOjE3NzMxNzEwMzMsImV4cCI6MTc3MzI1NzQzM30.4AOCS_KLYFR-N817moMW7cfdHspySzZeSD4evWZdtuY
-Content-Type: application/json
-
-{
-  "title": "English Garden Voleyball",
-  "topic": "SOCIAL",
-  "location": "Englisher",
-  "description": "Relaxing after the midterm exam",
-  "eventDate": "2026-05-04T14:00:00",
-  "createdBy": "John Doe",
-  "maxParticipants": 25
-}
-
-### Get all Events
-GET http://localhost:8080/api/v1/events
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXhtdXN0ZXIiLCJpYXQiOjE3NzMxNzEwMzMsImV4cCI6MTc3MzI1NzQzM30.4AOCS_KLYFR-N817moMW7cfdHspySzZeSD4evWZdtuY
-
-### Get all Events by topic
-GET http://localhost:8080/api/v1/events?topic=STUDY
-
-### Get Event by ID
-GET http://localhost:8080/api/v1/events/1
-
-### Delete Event
-DELETE http://localhost:8080/api/v1/events/1
-
-###
+### 1. Register User 1
 POST http://localhost:8080/api/v1/auth/register
 Content-Type: application/json
 
 {
   "name": "Max Mustermann",
-  "email": "max.mustermann@tum.de",
+  "email": "max@tum.de",
   "username": "maxmuster",
   "password": "password123",
   "university": "Technical University of Munich",
   "course": "Informatics"
 }
 
+###
+
+### 2. Register User 2
+POST http://localhost:8080/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Anna Schmidt",
+  "email": "anna@tum.de",
+  "username": "annaschmi",
+  "password": "password123",
+  "university": "Technical University of Munich",
+  "course": "Mathematics"
+}
 
 ###
+
+### 3. Login as Max
 POST http://localhost:8080/api/v1/auth/login
 Content-Type: application/json
 
@@ -68,21 +36,13 @@ Content-Type: application/json
   "username": "maxmuster",
   "password": "password123"
 }
-### Login first to get token
-POST http://localhost:8080/api/v1/auth/login
-Content-Type: application/json
-
-{
-  "username": "maxmuster",
-  "password": "password123"
-}
 
 ###
 
-### Create event with token
+### 4. Create Event as Max (paste Max's token)
 POST http://localhost:8080/api/v1/events
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXhtdXN0ZXIiLCJpYXQiOjE3NzMxNzM2MDEsImV4cCI6MTc3MzI2MDAwMX0.i-Mtb11wR-_P5Jj-bZXVzIlYUULzgqg8b_a-CUrNa3w
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXhtdXN0ZXIiLCJpYXQiOjE3NzMyMzM0MTksImV4cCI6MTc3MzMxOTgxOX0.s3YVDEMqQIpG2qhAMKS9K5eNUDUc8qea2xvO6OjNpqY
 
 {
   "title": "Linear Algebra Study Group",
@@ -90,9 +50,64 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXhtdXN0ZXIiLCJpYXQiOjE3N
   "location": "MW 1801, TUM Garching",
   "description": "Preparing for the midterm",
   "eventDate": "2026-04-01T14:00:00",
-  "maxParticipants": 10
+  "maxParticipants": 2
 }
 
-### Get all events
-GET http://localhost:8080/api/v1/events
-Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXhtdXN0ZXIiLCJpYXQiOjE3NzMxNzM2MDEsImV4cCI6MTc3MzI2MDAwMX0.i-Mtb11wR-_P5Jj-bZXVzIlYUULzgqg8b_a-CUrNa3w
+###
+
+### 5. Login as Anna
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "annaschmi",
+  "password": "password123"
+}
+
+###
+
+### 6. Anna joins the event (paste Anna's token, event id from step 4)
+POST http://localhost:8080/api/v1/events/1/join
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0b21iYXVlciIsImlhdCI6MTc3MzIzMzk2MiwiZXhwIjoxNzczMzIwMzYyfQ.0Ub3kTOhglsbeVGhNeB3lYBA98-lLq0OqC4CmnZjErU
+
+###
+
+### 7. Anna tries to join again (should return 409)
+POST http://localhost:8080/api/v1/events/1/join
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbm5hc2NobWkiLCJpYXQiOjE3NzMyMzM3MjcsImV4cCI6MTc3MzMyMDEyN30.D2ffy70-l0tQVI1qN4uQ0Az0ECUYj-50Udly39U5uQA
+
+###
+
+### 8. Max joins his own event (maxParticipants=2, now full)
+POST http://localhost:8080/api/v1/events/1/join
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJtYXhtdXN0ZXIiLCJpYXQiOjE3NzMyMzM0MTksImV4cCI6MTc3MzMxOTgxOX0.s3YVDEMqQIpG2qhAMKS9K5eNUDUc8qea2xvO6OjNpqY
+
+###
+
+### 9. Try to join full event - register User 3 and try (should return 409 full)
+POST http://localhost:8080/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "name": "Tom Bauer",
+  "email": "tom@tum.de",
+  "username": "tombauer",
+  "password": "password123",
+  "university": "Technical University of Munich",
+  "course": "Physics"
+}
+
+### 5. Login as Tom
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "username": "tombauer",
+  "password": "password123"
+}
+
+###
+
+### 10. Anna leaves the event
+DELETE http://localhost:8080/api/v1/events/1/leave
+Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhbm5hc2NobWkiLCJpYXQiOjE3NzMyMzM3MjcsImV4cCI6MTc3MzMyMDEyN30.D2ffy70-l0tQVI1qN4uQ0Az0ECUYj-50Udly39U5uQA

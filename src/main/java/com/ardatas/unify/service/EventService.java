@@ -8,6 +8,7 @@ import com.ardatas.unify.exception.EventNotFoundException;
 import com.ardatas.unify.model.Event;
 import com.ardatas.unify.model.User;
 import com.ardatas.unify.repository.EventRepository;
+import com.ardatas.unify.repository.ParticipantRepository;
 import com.ardatas.unify.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -28,19 +29,12 @@ public class EventService {
                 record.eventDate(), currentUser, record.maxParticipants());
     }
 
-    private static EventRecord toRecord(Event entity) {
-        UserRecord userRecord = UserService.toRecord(entity.getCreatedBy());
-        return new EventRecord(entity.getId(), entity.getTitle(),
-                entity.getTopic(), entity.getLocation(), entity.getDescription(),
-                entity.getEventDate(), userRecord, entity.getMaxParticipants(), entity.getCreatedAt());
-    }
-
     // Business servic logic
 
     public EventRecord createEvent(CreateEventRecord eventRecord, User currentUser) {
         Event entity = toEntity(eventRecord, currentUser);
         Event savedEntity = eventRepository.save(entity);
-        return toRecord(savedEntity);
+        return EventRecord.from(savedEntity);
     }
 
     public Page<EventRecord> getAllEvents(Pageable pageable, EventTopic eventTopic) {
@@ -48,13 +42,13 @@ public class EventService {
                 eventRepository.findAll(pageable) :
                 eventRepository.findByTopic(eventTopic, pageable);
 
-        return events.map(EventService::toRecord);
+        return events.map(EventRecord::from);
     }
 
     public EventRecord getEventById(Long id) {
         Event entity = eventRepository.findById(id)
                 .orElseThrow(() -> new EventNotFoundException("Event with id " + id + " is not found!"));
-        return toRecord(entity);
+        return EventRecord.from(entity);
     }
 
     public void deleteEventById(Long id) {
@@ -62,4 +56,6 @@ public class EventService {
                 orElseThrow(() -> new EventNotFoundException("Event with id " + id + " is not found!"));
         eventRepository.delete(toDelete);
     }
+
+
 }

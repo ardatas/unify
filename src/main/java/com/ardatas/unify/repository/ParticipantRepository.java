@@ -18,5 +18,5 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
     boolean existsByUserAndEvent(User user, Event event);
     Integer countAllByEventId(Long eventId);
 
-    Page<Participant> findAllByUserId(Long id, Pageable pageable);
+    Page<Participant> findAllByUser(User user, Pageable pageable);
 }

@@ -52,15 +52,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    @ExceptionHandler(Exception.class)
-    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ApiErrorResponse handleGenericErrors(Exception ex) {
-        return new ApiErrorResponse(
-                HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                ex.getMessage(),
-                LocalDateTime.now()
-        );
-    }
 
     @ExceptionHandler(ParticipantException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
@@ -72,4 +63,14 @@ public class GlobalExceptionHandler {
         );
     }
 
+
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ApiErrorResponse handleGenericErrors(Exception ex) {
+        return new ApiErrorResponse(
+                HttpStatus.INTERNAL_SERVER_ERROR.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+    }
 }

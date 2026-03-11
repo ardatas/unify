@@ -5,6 +5,7 @@ import com.ardatas.unify.dto.UserRecord;
 import com.ardatas.unify.model.User;
 import com.ardatas.unify.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -29,6 +30,7 @@ public class UserService implements UserDetailsService {
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
                 .password(user.getPassword())
+                .roles(user.getRole().name())
                 .build();
     }
 
@@ -41,6 +43,20 @@ public class UserService implements UserDetailsService {
                 userRecord.course());
     }
 
+    public UserRecord registerUser(CreateUserRecord userRecord) {
+        if (doesUsernameExist(userRecord.username())) {
+            throw new BadCredentialsException("Username already taken");
+        }
+        if (doesEmailExist(userRecord.email())) {
+            throw new BadCredentialsException("Email already taken");
+        }
+
+        User entityUser = toEntity(userRecord);
+        entityUser.setPassword(passwordEncoder.encode(userRecord.password()));
+        userRepository.save(entityUser);
+        return UserRecord.from(entityUser);
+    }
+
     public boolean doesUsernameExist(String username) {
         return userRepository.existsByUsername(username);
     }
@@ -49,19 +65,5 @@ public class UserService implements UserDetailsService {
         return userRepository.existsByEmail(email);
     }
 
-    // replace generic runtime excpetion with specific exceptions
-    public UserRecord registerUser(CreateUserRecord userRecord) {
-        if (doesUsernameExist(userRecord.username())) {
-            throw new RuntimeException("Username already taken");
-        }
-        if (doesEmailExist(userRecord.email())) {
-            throw new RuntimeException("Email already taken");
-        }
-
-        User entityUser = toEntity(userRecord);
-        entityUser.setPassword(passwordEncoder.encode(userRecord.password()));
-        userRepository.save(entityUser);
-        return UserRecord.from(entityUser);
-    }
 
 }

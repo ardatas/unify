@@ -17,6 +17,7 @@ import org.hibernate.query.ParameterLabelException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.util.LinkedList;
@@ -47,7 +48,7 @@ public class ParticipantService {
     }
 
     public Page<EventRecord> getJoinedEvents(Pageable pageable, User currentUser) {
-        Page<Participant> participants = participantRepository.findAllByUserId(currentUser.getId(), pageable);
+        Page<Participant> participants = participantRepository.findAllByUser(currentUser, pageable);
 
         return participants.map(participant -> EventRecord.from(participant.getEvent()));
     }

@@ -13,6 +13,7 @@ import com.ardatas.unify.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -51,6 +52,8 @@ public class EventService {
         return EventRecord.from(entity);
     }
 
+    // @ for service, # for parameter
+    @PreAuthorize("@eventSecurity.isCreator(#id, authentication.principal.username)")
     public void deleteEventById(Long id) {
         Event toDelete = eventRepository.findById(id).
                 orElseThrow(() -> new EventNotFoundException("Event with id " + id + " is not found!"));

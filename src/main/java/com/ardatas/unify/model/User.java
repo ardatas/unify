@@ -34,9 +34,13 @@ public class User {
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    @Enumerated(EnumType.STRING)
+    private Role role = Role.USER;
+
     @PrePersist
     protected void onCreate() {
         this.createdAt = LocalDateTime.now();
+        this.setRole(Role.USER); // default role
     }
 
     public User(String name, String email, String username, String password, String university, String course) {
@@ -46,5 +50,6 @@ public class User {
         this.password = password;
         this.university = university;
         this.course = course;
+
     }
 }

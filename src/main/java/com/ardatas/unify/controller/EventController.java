@@ -4,6 +4,7 @@ import com.ardatas.unify.EventTopic;
 import com.ardatas.unify.dto.CreateEventRecord;
 import com.ardatas.unify.dto.EventRecord;
 import com.ardatas.unify.model.User;
+import com.ardatas.unify.repository.EventRepository;
 import com.ardatas.unify.repository.UserRepository;
 import com.ardatas.unify.service.EventService;
 import com.ardatas.unify.service.ParticipantService;
@@ -25,14 +26,14 @@ public class EventController {
 
     private final EventService eventService;
     private final ParticipantService participantService;
+    private final EventRepository eventRepository;
     private final UserRepository userRepository;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public EventRecord createEvent(@Valid @RequestBody CreateEventRecord eventRecord,
                                    @AuthenticationPrincipal UserDetails userDetails) {
-        User currentUser = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        User currentUser = getUser(userDetails);
         return eventService.createEvent(eventRecord, currentUser);
     }
 
@@ -43,8 +44,7 @@ public class EventController {
 
     @GetMapping("/joined")
     public Page<EventRecord> getJoinedEvents(Pageable pageable, @AuthenticationPrincipal UserDetails userDetails) {
-        User currentUser = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        User currentUser = getUser(userDetails);
         return participantService.getJoinedEvents(pageable, currentUser);
     }
 
@@ -62,17 +62,27 @@ public class EventController {
     @PostMapping("/{id}/join")
     @ResponseStatus(HttpStatus.CREATED)
     public void join(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
-        User currentUser = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        User currentUser = getUser(userDetails);
         participantService.join(currentUser, id);
     }
 
     @DeleteMapping("/{id}/leave")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void leave(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
-        User currentUser = userRepository.findByUsername(userDetails.getUsername())
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        User currentUser = getUser(userDetails);
         participantService.leave(currentUser, id);
     }
 
+    @GetMapping("/my-events")
+    @ResponseStatus(HttpStatus.OK)
+    public Page<EventRecord> getCreatedEvents(@AuthenticationPrincipal UserDetails userDetails, Pageable pageable) {
+        User currentUser = getUser(userDetails);
+        return eventRepository.findAllByCreatedBy(currentUser, pageable)
+                .map(EventRecord::from);
+    }
+
+    private User getUser(UserDetails userDetails) throws UsernameNotFoundException {
+        return  userRepository.findByUsername(userDetails.getUsername())
+                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    }
 }
